@@ -1346,12 +1346,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11VertexShader*>(pVertexShader);
-    SetClassInstances<D3D11ShaderType::eVertex>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::eVertex>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.vs != shader) {
       m_state.vs = shader;
 
-      BindShader<D3D11ShaderType::eVertex>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::eVertex>(commonShader);
     }
   }
 
@@ -1481,12 +1482,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11HullShader*>(pHullShader);
-    SetClassInstances<D3D11ShaderType::eHull>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::eHull>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.hs != shader) {
       m_state.hs = shader;
 
-      BindShader<D3D11ShaderType::eHull>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::eHull>(commonShader);
     }
   }
 
@@ -1616,12 +1618,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11DomainShader*>(pDomainShader);
-    SetClassInstances<D3D11ShaderType::eDomain>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::eDomain>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.ds != shader) {
       m_state.ds = shader;
 
-      BindShader<D3D11ShaderType::eDomain>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::eDomain>(commonShader);
     }
   }
 
@@ -1751,12 +1754,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11GeometryShader*>(pShader);
-    SetClassInstances<D3D11ShaderType::eGeometry>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::eGeometry>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.gs != shader) {
       m_state.gs = shader;
 
-      BindShader<D3D11ShaderType::eGeometry>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::eGeometry>(commonShader);
     }
   }
 
@@ -1886,12 +1890,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11PixelShader*>(pPixelShader);
-    SetClassInstances<D3D11ShaderType::ePixel>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::ePixel>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.ps != shader) {
       m_state.ps = shader;
 
-      BindShader<D3D11ShaderType::ePixel>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::ePixel>(commonShader);
     }
   }
 
@@ -2021,12 +2026,13 @@ namespace dxvk {
     D3D10DeviceLock lock = LockContext();
 
     auto shader = static_cast<D3D11ComputeShader*>(pComputeShader);
-    SetClassInstances<D3D11ShaderType::eCompute>(shader->GetCommonShader(), ppClassInstances, NumClassInstances);
+    auto commonShader = GetCommonShader(shader);
+    SetClassInstances<D3D11ShaderType::eCompute>(commonShader, ppClassInstances, NumClassInstances);
 
     if (m_state.cs != shader) {
       m_state.cs = shader;
 
-      BindShader<D3D11ShaderType::eCompute>(GetCommonShader(shader));
+      BindShader<D3D11ShaderType::eCompute>(commonShader);
     }
   }
 
@@ -5855,7 +5861,7 @@ namespace dxvk {
           UINT                              NumClassInstances) {
     auto& state = m_state.instances[ShaderStage];
 
-    if (likely(!NumClassInstances) && likely(!state.instanceCount))
+    if (!pShader || (likely(!NumClassInstances) && likely(!state.instanceCount)))
       return;
 
     // Assign class instances for state tracking and populate
